@@ -28,6 +28,31 @@ type DateFilterType =
   | "THIS_MONTH"
   | "ALL";
 
+const formatPrice = (value: number | string) => {
+  const num = Number(value);
+  if (Number.isNaN(num)) return String(value);
+  if (num === 0) return "0.00";
+  if (Math.abs(num) >= 1) {
+    return num.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+  return num.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 8,
+  });
+};
+
+const formatQuantity = (value: number | string) => {
+  const num = Number(value);
+  if (Number.isNaN(num)) return String(value);
+  return num.toLocaleString("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 8,
+  });
+};
+
 const formatDuration = (minutes?: number | null) => {
   if (minutes === null || minutes === undefined) {
     return (
@@ -219,10 +244,10 @@ export const TradesTable: React.FC<TradesTableProps> = ({
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <input
             type="text"
-            placeholder="Filter by Ticker (e.g. TSLA)..."
+            placeholder="Filter by Ticker / Pair (e.g. TSLA, BTC)..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className={styles.input + " text-xs py-1.5 sm:w-60"}
+            className={styles.input + " text-xs py-1.5 sm:w-64"}
           />
           <span className="text-xs text-slate-400 font-mono whitespace-nowrap">
             {filteredTrades.length}{" "}
@@ -242,9 +267,9 @@ export const TradesTable: React.FC<TradesTableProps> = ({
             <thead>
               <tr>
                 <th className={styles.tableHeader}>Date</th>
-                <th className={styles.tableHeader}>Ticker</th>
+                <th className={styles.tableHeader}>Ticker / Pair</th>
                 <th className={styles.tableHeader}>Action</th>
-                <th className={styles.tableHeader}>Shares</th>
+                <th className={styles.tableHeader}>Size / Shares</th>
                 <th className={styles.tableHeader}>Entry Price</th>
                 <th className={styles.tableHeader}>Exit Price</th>
                 <th className={styles.tableHeader}>Exit Type</th>
@@ -300,15 +325,17 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                       </span>
                     </td>
 
-                    <td className={styles.tableCell}>{t.shares}</td>
+                    <td className={styles.tableCell}>
+                      {formatQuantity(t.shares)}
+                    </td>
 
                     <td className={styles.tableCell}>
-                      ${Number(t.entry_price).toFixed(2)}
+                      ${formatPrice(t.entry_price)}
                     </td>
 
                     <td className={styles.tableCell}>
                       {t.exit_price ? (
-                        `$${Number(t.exit_price).toFixed(2)}`
+                        `$${formatPrice(t.exit_price)}`
                       ) : (
                         <span className="text-slate-500">Open</span>
                       )}
@@ -352,11 +379,11 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                         <span className="text-slate-500">-</span>
                       ) : pnl >= 0 ? (
                         <span className="text-emerald-400">
-                          +${pnl.toFixed(2)}
+                          +${formatPrice(pnl)}
                         </span>
                       ) : (
                         <span className="text-rose-400">
-                          -${Math.abs(pnl).toFixed(2)}
+                          -${formatPrice(Math.abs(pnl))}
                         </span>
                       )}
                     </td>
@@ -405,7 +432,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                       className={`${styles.tableCell} font-mono text-slate-300`}
                     >
                       {t.commission !== null && t.commission !== undefined
-                        ? `$${Number(t.commission).toFixed(2)}`
+                        ? `$${formatPrice(t.commission)}`
                         : "$0.00"}
                     </td>
                   </tr>
@@ -416,7 +443,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
         </div>
       )}
 
-      {/*  Chart Lightbox Component */}
+      {/* Chart Lightbox Component */}
       <ChartLightbox
         isOpen={Boolean(selectedImage)}
         imagePath={selectedImage}

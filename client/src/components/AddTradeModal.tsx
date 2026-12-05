@@ -90,7 +90,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
           ? Number(holdingMinutes || 0) + Number(holdingSeconds || 0) / 60
           : null;
 
-      //  standard Axios API for saving trade
+      // Standard Axios API for saving trade
       await tradesApi.create({
         ticker: ticker.toUpperCase(),
         action,
@@ -131,12 +131,12 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="text-xs text-slate-400 block mb-1">
-              Ticker Symbol
+              Ticker / Pair
             </label>
             <input
               required
               type="text"
-              placeholder="e.g. TSLA"
+              placeholder="e.g. TSLA, BTC/USDT, SOL"
               value={ticker}
               onChange={(e) => setTicker(e.target.value)}
               className={styles.input}
@@ -164,7 +164,9 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
               <input
                 required
                 type="number"
-                placeholder="e.g. 500"
+                step="any"
+                min="0"
+                placeholder="e.g. 500 or 0.025"
                 value={shares}
                 onChange={(e) => setShares(e.target.value)}
                 className={styles.input}
@@ -180,8 +182,9 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
               <input
                 required
                 type="number"
-                step="0.01"
-                placeholder="e.g. 150.25"
+                step="any"
+                min="0"
+                placeholder="e.g. 150.25 or 0.0042"
                 value={entryPrice}
                 onChange={(e) => setEntryPrice(e.target.value)}
                 className={styles.input}
@@ -193,7 +196,8 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
               </label>
               <input
                 type="number"
-                step="0.01"
+                step="any"
+                min="0"
                 placeholder="Open"
                 value={exitPrice}
                 onChange={(e) => setExitPrice(e.target.value)}
@@ -248,7 +252,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
             />
           </div>
 
-          {/* ---Screenshot Upload --- */}
+          {/* --- Screenshot Upload --- */}
           <div>
             <label className="text-xs text-slate-400 block mb-1">
               Chart Screenshot (Optional)
@@ -295,26 +299,30 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
               </div>
             </div>
 
-            {/* Realized PnL can move to its own row or share as needed */}
+            {/* Realized PnL */}
             <div className="col-span-2">
               <label className="text-xs text-slate-400 block mb-1">
                 Realized PnL ($)
               </label>
               <input
                 type="number"
+                step="any"
                 placeholder="0.00"
                 value={realizedPnl}
                 onChange={(e) => setRealizedPnl(e.target.value)}
                 className={styles.input}
               />
             </div>
+
+            {/* Commission */}
             <div>
               <label className="text-xs text-slate-400 block mb-1">
                 Comm ($)
               </label>
               <input
                 type="number"
-                step="0.01"
+                step="any"
+                min="0"
                 placeholder="1.00"
                 value={commission}
                 onChange={(e) => setCommission(e.target.value)}
