@@ -92,7 +92,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
 
       // Standard Axios API for saving trade
       await tradesApi.create({
-        ticker: ticker.toUpperCase(),
+        ticker: ticker.trim().toUpperCase(),
         action,
         shares: Number(shares),
         entry_price: Number(entryPrice),
@@ -136,7 +136,8 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
             <input
               required
               type="text"
-              placeholder="e.g. TSLA, BTC/USDT, SOL"
+              maxLength={20}
+              placeholder="e.g. TSLA, BTC/USDT, EUR/USD"
               value={ticker}
               onChange={(e) => setTicker(e.target.value)}
               className={styles.input}
@@ -159,14 +160,14 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
             </div>
             <div>
               <label className="text-xs text-slate-400 block mb-1">
-                Shares / Quantity
+                Size / Lots / Shares
               </label>
               <input
                 required
                 type="number"
                 step="any"
                 min="0"
-                placeholder="e.g. 500 or 0.025"
+                placeholder="e.g. 100, 0.025, or 0.10"
                 value={shares}
                 onChange={(e) => setShares(e.target.value)}
                 className={styles.input}
@@ -177,14 +178,14 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-xs text-slate-400 block mb-1">
-                Entry Price ($)
+                Entry Price
               </label>
               <input
                 required
                 type="number"
                 step="any"
                 min="0"
-                placeholder="e.g. 150.25 or 0.0042"
+                placeholder="e.g. 150.25 or 1.08452"
                 value={entryPrice}
                 onChange={(e) => setEntryPrice(e.target.value)}
                 className={styles.input}
@@ -192,7 +193,7 @@ export const AddTradeModal: React.FC<AddTradeModalProps> = ({
             </div>
             <div>
               <label className="text-xs text-slate-400 block mb-1">
-                Exit Price ($ - Opt)
+                Exit Price (Opt)
               </label>
               <input
                 type="number"

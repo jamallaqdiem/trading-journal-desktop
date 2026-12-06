@@ -35,7 +35,7 @@ const formatPrice = (value: number | string) => {
   if (Math.abs(num) >= 1) {
     return num.toLocaleString("en-US", {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 5,
     });
   }
   return num.toLocaleString("en-US", {
@@ -244,10 +244,10 @@ export const TradesTable: React.FC<TradesTableProps> = ({
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <input
             type="text"
-            placeholder="Filter by Ticker / Pair (e.g. TSLA, BTC)..."
+            placeholder="Filter by Ticker / Pair (e.g. TSLA, BTC, EUR/USD)..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className={styles.input + " text-xs py-1.5 sm:w-64"}
+            className={styles.input + " text-xs py-1.5 sm:w-72"}
           />
           <span className="text-xs text-slate-400 font-mono whitespace-nowrap">
             {filteredTrades.length}{" "}
@@ -269,7 +269,7 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                 <th className={styles.tableHeader}>Date</th>
                 <th className={styles.tableHeader}>Ticker / Pair</th>
                 <th className={styles.tableHeader}>Action</th>
-                <th className={styles.tableHeader}>Size / Shares</th>
+                <th className={styles.tableHeader}>Size / Lots / Shares</th>
                 <th className={styles.tableHeader}>Entry Price</th>
                 <th className={styles.tableHeader}>Exit Price</th>
                 <th className={styles.tableHeader}>Exit Type</th>
@@ -330,12 +330,12 @@ export const TradesTable: React.FC<TradesTableProps> = ({
                     </td>
 
                     <td className={styles.tableCell}>
-                      ${formatPrice(t.entry_price)}
+                      {formatPrice(t.entry_price)}
                     </td>
 
                     <td className={styles.tableCell}>
                       {t.exit_price ? (
-                        `$${formatPrice(t.exit_price)}`
+                        formatPrice(t.exit_price)
                       ) : (
                         <span className="text-slate-500">Open</span>
                       )}

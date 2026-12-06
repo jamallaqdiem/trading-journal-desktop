@@ -37,17 +37,6 @@ export interface NewTradePayload {
   screenshot_path?: string | null;
 }
 
-export interface MarketNews {
-  id: number;
-  date: string;
-  ticker: string;
-  headline: string;
-  sentiment: "BULLISH" | "BEARISH" | "NEUTRAL";
-  source: string;
-  url: string;
-  created_at?: string;
-}
-
 export interface DailyJournal {
   id: number;
   date: string;

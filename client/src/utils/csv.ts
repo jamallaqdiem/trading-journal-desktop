@@ -1,7 +1,33 @@
 import type { Trade } from "../types";
 
-//  EXPORT TRADES TO CSV
+function splitCSVRow(row: string): string[] {
+  const result: string[] = [];
+  let current = "";
+  let inQuotes = false;
 
+  for (let i = 0; i < row.length; i++) {
+    const char = row[i];
+    const next = row[i + 1];
+
+    if (char === '"') {
+      if (inQuotes && next === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === "," && !inQuotes) {
+      result.push(current);
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  result.push(current);
+  return result;
+}
+
+// EXPORT TRADES TO CSV
 export function exportTradesToCSV(trades: Trade[]): void {
   if (!trades || trades.length === 0) {
     alert("No trades available to export.");
@@ -12,9 +38,9 @@ export function exportTradesToCSV(trades: Trade[]): void {
     "ID",
     "Entry Date",
     "Exit Date",
-    "Ticker",
+    "Ticker / Pair",
     "Action",
-    "Shares",
+    "Size / Lots / Shares",
     "Entry Price",
     "Exit Price",
     "Holding Period (Min)",
@@ -30,17 +56,17 @@ export function exportTradesToCSV(trades: Trade[]): void {
     t.id ?? "",
     t.entry_date ? new Date(t.entry_date).toISOString().split("T")[0] : "",
     t.exit_date ? new Date(t.exit_date).toISOString().split("T")[0] : "",
-    `"${t.ticker || ""}"`,
-    `"${t.action || t.type || ""}"`,
+    `"${(t.ticker || "").replace(/"/g, '""')}"`,
+    `"${(t.action || t.type || "").replace(/"/g, '""')}"`,
     t.shares ?? 0,
     t.entry_price ?? 0,
-    t.exit_price ?? 0,
-    t.holding_period_minutes ?? 0,
+    t.exit_price ?? "",
+    t.holding_period_minutes ?? "",
     t.realized_pnl ?? 0,
     t.commission ?? 0,
-    `"${t.exit_type || ""}"`,
-    `"${t.exit_reason || ""}"`,
-    `"${t.exchange || "SMART"}"`,
+    `"${(t.exit_type || "").replace(/"/g, '""')}"`,
+    `"${(t.exit_reason || "").replace(/"/g, '""')}"`,
+    `"${(t.exchange || "SMART").replace(/"/g, '""')}"`,
     `"${(t.notes || "").replace(/"/g, '""')}"`,
   ]);
 
@@ -59,6 +85,7 @@ export function exportTradesToCSV(trades: Trade[]): void {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 // PARSE & SANITIZE IMPORTED CSV
@@ -66,39 +93,41 @@ export function parseTradesCSV(csvText: string): Omit<Trade, "id">[] {
   const lines = csvText.split(/\r\n|\n/).filter((line) => line.trim() !== "");
   if (lines.length < 2) return [];
 
-  // Remove headers
   const dataLines = lines.slice(1);
 
   return dataLines
     .map((line) => {
-      // Handles standard commas and quoted strings containing commas
-      const matches =
-        line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(",");
-      const clean = (val?: string) =>
-        val ? val.replace(/^"|"$/g, "").trim() : "";
+      const cells = splitCSVRow(line);
+      const clean = (idx: number) => (cells[idx] ?? "").trim();
 
-      const ticker = clean(matches[3]) || clean(matches[2]) || "UNKNOWN";
-      const actionRaw = clean(matches[4]).toUpperCase();
+      const ticker = (clean(3) || "UNKNOWN").toUpperCase();
+      const actionRaw = clean(4).toUpperCase();
       const action: "BUY" | "SELL" = actionRaw.includes("SELL")
         ? "SELL"
         : "BUY";
 
+      const exitPriceRaw = clean(7);
+      const holdingRaw = clean(8);
+      const exitTypeRaw = clean(11);
+
       return {
-        entry_date: clean(matches[1]) || new Date().toISOString().split("T")[0],
-        exit_date: clean(matches[2]) || null,
+        entry_date: clean(1) || new Date().toISOString().split("T")[0],
+        exit_date: clean(2) || null,
         ticker,
         action,
-        shares: parseFloat(clean(matches[5])) || 0,
-        entry_price: parseFloat(clean(matches[6])) || 0,
-        exit_price: parseFloat(clean(matches[7])) || 0,
-        holding_period_minutes: parseInt(clean(matches[8])) || 0,
-        realized_pnl: parseFloat(clean(matches[9])) || 0,
-        commission: parseFloat(clean(matches[10])) || 0,
-        exit_type: (clean(matches[11]) as Trade["exit_type"]) || null,
-        exit_reason: clean(matches[12]) || null,
-        exchange: clean(matches[13]) || "SMART",
-        notes: clean(matches[14]) || "Imported via CSV",
+        shares: parseFloat(clean(5)) || 0,
+        entry_price: parseFloat(clean(6)) || 0,
+        exit_price:
+          exitPriceRaw !== "" ? parseFloat(exitPriceRaw) || null : null,
+        holding_period_minutes:
+          holdingRaw !== "" ? parseFloat(holdingRaw) || null : null,
+        realized_pnl: parseFloat(clean(9)) || 0,
+        commission: parseFloat(clean(10)) || 0,
+        exit_type: exitTypeRaw ? (exitTypeRaw as Trade["exit_type"]) : null,
+        exit_reason: clean(12) || null,
+        exchange: clean(13) || "SMART",
+        notes: clean(14) || "Imported via CSV",
       };
     })
-    .filter((trade) => trade.shares > 0 && trade.entry_price > 0); // Sanitize out bad rows
+    .filter((trade) => trade.shares > 0 && trade.entry_price > 0);
 }
