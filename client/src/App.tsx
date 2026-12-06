@@ -7,7 +7,6 @@ import { StatCards } from "./components/StatCards";
 import { TradesFilter } from "./components/TradesFilter";
 import { TradesTable } from "./components/TradesTable";
 import { AddTradeModal } from "./components/AddTradeModal";
-import { MarketNewsView } from "./components/MarketNewsView";
 import { DailyJournalView } from "./components/DailyJournalView";
 import { OverviewAnalyticsView } from "./components/OverviewAnalyticsView";
 import { TradesActionsBar } from "./components/TradesActionsBar";
@@ -97,8 +96,6 @@ export const App: React.FC = () => {
           {activeTab === "overview" && (
             <OverviewAnalyticsView trades={trades} />
           )}
-
-          {activeTab === "news" && <MarketNewsView />}
           {activeTab === "journal" && <DailyJournalView />}
         </main>
       </div>

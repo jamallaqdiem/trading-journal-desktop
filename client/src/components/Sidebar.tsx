@@ -1,5 +1,5 @@
 import React from "react";
-import { LayoutDashboard, BarChart3, Newspaper, BookOpen } from "lucide-react";
+import { LayoutDashboard, BarChart3, BookOpen } from "lucide-react";
 import type { ActiveTab } from "../types";
 
 interface SidebarProps {
@@ -22,11 +22,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: "Trades Feed",
       icon: <BarChart3 className="w-4 h-4" />,
     },
-    {
-      id: "news",
-      label: "Market News",
-      icon: <Newspaper className="w-4 h-4" />,
-    },
+
     {
       id: "journal",
       label: "Daily Journal",

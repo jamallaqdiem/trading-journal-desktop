@@ -1,10 +1,5 @@
 import axios from "axios";
-import type {
-  Trade,
-  NewTradePayload,
-  MarketNews,
-  DailyJournal,
-} from "../types";
+import type { Trade, NewTradePayload, DailyJournal } from "../types";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
@@ -50,20 +45,6 @@ export const tradesApi = {
     data: Partial<Trade>,
   ): Promise<ApiResponse<Trade>> => {
     const res = await api.patch<ApiResponse<Trade>>(`/trades/${id}`, data);
-    return res.data;
-  },
-};
-
-export const newsApi = {
-  getAll: async (ticker?: string): Promise<ApiResponse<MarketNews[]>> => {
-    const params = ticker ? { ticker } : {};
-    const res = await api.get<ApiResponse<MarketNews[]>>("/news", { params });
-    return res.data;
-  },
-  create: async (
-    data: Partial<MarketNews>,
-  ): Promise<ApiResponse<MarketNews>> => {
-    const res = await api.post<ApiResponse<MarketNews>>("/news", data);
     return res.data;
   },
 };

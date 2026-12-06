@@ -2,7 +2,6 @@ import express from "express";
 import cors from "cors";
 import path from "path";
 import dotenv from "dotenv";
-import net from "net";
 
 try {
   // @ts-ignore
@@ -21,7 +20,6 @@ import { errorHandler } from "./middleware/errorHandler.ts";
 import { runMigrations } from "./database/migration.ts";
 import tradesRouter from "./routes/trades.ts";
 import journalRouter from "./routes/journal.ts";
-import newsRouter from "./routes/news.ts";
 
 export async function startLocalServer() {
   await runMigrations();
@@ -40,7 +38,6 @@ export async function startLocalServer() {
   // Mount routes
   app.use("/api/trades", tradesRouter);
   app.use("/api/journal", journalRouter);
-  app.use("/api/news", newsRouter);
   app.use(errorHandler);
 
   // Helper function to listen with automatic fallback if port is busy

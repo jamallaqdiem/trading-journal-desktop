@@ -1,11 +1,16 @@
 import { z } from "zod";
 
 export const createTradeSchema = z.object({
-  ticker: z.string().min(1, "Ticker is required").toUpperCase(),
+  ticker: z
+    .string()
+    .trim()
+    .min(1, "Ticker is required")
+    .max(20, "Ticker must be 20 characters or fewer")
+    .toUpperCase(),
   action: z.enum(["BUY", "SELL"], { message: "Action must be BUY or SELL" }),
-  shares: z.number().positive("Shares must be greater than 0"),
+  shares: z.number().positive("Size / quantity must be greater than 0"),
   entry_price: z.number().positive("Entry price must be greater than 0"),
-  entry_date: z.string().min(1, "Entry date is required"), // Ensures date is provided
+  entry_date: z.string().min(1, "Entry date is required"),
   exit_price: z
     .number()
     .positive("Exit price must be greater than 0")
@@ -17,7 +22,9 @@ export const createTradeSchema = z.object({
   commission: z
     .number()
     .nonnegative("Commission cannot be negative")
-    .default(0),
+    .nullable()
+    .optional()
+    .transform((val) => val ?? 0),
   exit_reason: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
   screenshot_path: z.string().optional().nullable(),
